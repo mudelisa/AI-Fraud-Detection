@@ -11,6 +11,7 @@ Kredi kartı işlemlerini makine öğrenmesiyle puanlayan, riskli olanları enge
 - **Elle inceleme:** Yetkili kullanıcı bekleyen işlemi onaylar veya engeller.
 - **Canlı akış:** Yeni işlemler WebSocket ile panele anında düşer.
 - **Denetim kayıtları:** Girişler, kararlar ve elle yapılan işlemler kaydedilir.
+- **Model seçimi:** Ayarlar ekranından Random Forest veya XGBoost seçilir, yeni tahminler seçilen modelle yapılır.
 - **JWT ile giriş**
 
 ## Ekran görüntüleri
@@ -82,5 +83,4 @@ Veri seti boyutu nedeniyle depoda yer almaz.
 
 ## Bilinen eksikler
 
-- Ayarlar ekranındaki model seçimi henüz tahminlere yansımıyor, tahminler Random Forest ile yapılıyor.
 - `/predict` adresi giriş istemiyor. Uygulama yerel kullanım içindir.
