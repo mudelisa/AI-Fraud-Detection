@@ -1220,7 +1220,7 @@ function App() {
 
                     <select 
                       value={selectedModel}
-                      onChange={(e) => setSelectedModel(e.target.value)}
+                      onChange={async (e) => { const model = e.target.value; try { const res = await fetch("http://127.0.0.1:5000/api/change-model", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model }) }); if (res.ok) setSelectedModel(model); } catch (err) { console.error("Model change failed:", err); } }}
                       className="w-full bg-slate-950 border border-slate-800 p-3 rounded-xl outline-none text-cyan-400 font-bold cursor-pointer focus:border-cyan-500/50 transition duration-200"
                     >
                       <option value="rf_smote">
