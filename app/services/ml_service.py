@@ -1,12 +1,13 @@
 import numpy as np
 import joblib
-from app.ml_state import CURRENT_MODEL, models
+from app import ml_state
 
 def predict_transaction(transaction_data):
-    active_pipeline = models.get(CURRENT_MODEL)
+    current_model = ml_state.CURRENT_MODEL
+    active_pipeline = ml_state.models.get(current_model)
 
     if active_pipeline is None:
-        print(f" {CURRENT_MODEL} yüklenemedi! RandomForest fallback kullanılıyor...")
+        print(f" {current_model} yüklenemedi! RandomForest fallback kullanılıyor...")
         active_pipeline = joblib.load("ml/fraud_detection_model.pkl")
 
     data = np.array(transaction_data).reshape(1, -1)
@@ -14,7 +15,7 @@ def predict_transaction(transaction_data):
     prediction = active_pipeline.predict(data)[0]
     probability = active_pipeline.predict_proba(data)[0][1]
 
-    risk_score = round(probability * 100, 2)
+    risk_score = round(float(probability) * 100, 2)
 
     if risk_score < 30:
         threat_level = "LOW"
@@ -27,5 +28,5 @@ def predict_transaction(transaction_data):
         "prediction": int(prediction),
         "risk_score": risk_score,
         "threat_level": threat_level,
-        "model_used": CURRENT_MODEL
+        "model_used": current_model
     }
