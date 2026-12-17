@@ -1,86 +1,82 @@
 # AI Fraud Detection
 
-Kredi kartı işlemlerini makine öğrenmesiyle puanlayan, riskli olanları engelleyen veya incelemeye ayıran web uygulaması.
+A web app that scores credit card transactions with machine learning, blocks the risky ones and sends uncertain ones to manual review.
 
 ![Dashboard](docs/dashboard.png)
 
-## Özellikler
+## Features
 
-- **Risk puanı:** Her işlem 0-100 arası puan alır ve LOW, MEDIUM veya HIGH olarak sınıflandırılır.
-- **Otomatik karar:** Düşük riskli işlem onaylanır, orta riskli işlem incelemeye alınır, yüksek riskli işlem engellenir.
-- **Elle inceleme:** Yetkili kullanıcı bekleyen işlemi onaylar veya engeller.
-- **Canlı akış:** Yeni işlemler WebSocket ile panele anında düşer.
-- **Denetim kayıtları:** Girişler, kararlar ve elle yapılan işlemler kaydedilir.
-- **Model seçimi:** Ayarlar ekranından Random Forest veya XGBoost seçilir, yeni tahminler seçilen modelle yapılır.
-- **JWT ile giriş**
+- **Risk score:** Every transaction gets a score from 0 to 100 and is labelled LOW, MEDIUM or HIGH.
+- **Automatic decision:** Low-risk transactions are approved, medium-risk ones go to review and high-risk ones are blocked.
+- **Manual review:** An authorized user approves or blocks pending transactions.
+- **Live feed:** New transactions appear on the dashboard instantly through WebSocket.
+- **Audit logs:** Logins, decisions and manual actions are recorded.
+- **Model selection:** Choose Random Forest or XGBoost on the settings page, and new predictions use the selected model.
+- **JWT login**
 
-## Ekran görüntüleri
+## Screenshots
 
-| Giriş | İşlemler |
+| Login | Transactions |
 |---|---|
-| ![Giriş](docs/giris.png) | ![İşlemler](docs/islemler.png) |
+| ![Login](docs/giris.png) | ![Transactions](docs/islemler.png) |
 
-| Tehdit izleme | Grafikler |
+| Threat monitoring | Charts |
 |---|---|
-| ![Tehdit izleme](docs/tehdit-izleme.png) | ![Grafikler](docs/grafikler.png) |
+| ![Threat monitoring](docs/tehdit-izleme.png) | ![Charts](docs/grafikler.png) |
 
-| İşlem detayı | Denetim kayıtları |
+| Transaction details | Audit logs |
 |---|---|
-| ![İşlem detayı](docs/islem-detayi.png) | ![Denetim kayıtları](docs/denetim-kayitlari.png) |
+| ![Transaction details](docs/islem-detayi.png) | ![Audit logs](docs/denetim-kayitlari.png) |
 
-| Ayarlar |
+| Settings |
 |---|
-| ![Ayarlar](docs/ayarlar.png) |
+| ![Settings](docs/ayarlar.png) |
 
-## Modeller
+## Models
 
-Veri dengesizliği SMOTETomek ile azaltıldı. Sonuçlar, verinin ayrılan %20'lik test kısmına aittir.
+Class imbalance was reduced with SMOTETomek. The results are from the 20% of the data kept for testing.
 
-| Model | Precision | Recall | F1 | Yanlış alarm |
+| Model | Precision | Recall | F1 | False alarms |
 |---|---|---|---|---|
-| Random Forest + SMOTETomek | %83 | %86 | 0,84 | 17 |
-| XGBoost | %69 | %87 | 0,77 | 38 |
+| Random Forest + SMOTETomek | 83% | 86% | 0.84 | 17 |
+| XGBoost | 69% | 87% | 0.77 | 38 |
 
-Random Forest, benzer yakalama oranında daha az yanlış alarm verdiği için varsayılan modeldir.
+Random Forest is the default model because it gives fewer false alarms at a similar recall.
 
-## Kullanılan teknolojiler
+## Technologies
 
 - **Backend:** Python, Flask, Flask-SocketIO, SQLAlchemy, PostgreSQL
-- **Makine öğrenmesi:** scikit-learn, XGBoost, imbalanced-learn
+- **Machine learning:** scikit-learn, XGBoost, imbalanced-learn
 - **Frontend:** React, Vite, Tailwind CSS, Recharts, Framer Motion
-- **Kurulum:** Docker Compose
+- **Setup:** Docker Compose
 
-## Çalıştırma
+## Running the app
 
-Docker gereklidir.
+Docker is required. The app is meant for local use: the `/predict` endpoint does not require a login.
 
-1. `env.example` dosyasını `.env` adıyla kopyalayıp değerleri değiştirin.
-2. Uygulamayı başlatın:
+1. Copy `env.example` to `.env` and change the values.
+2. Start the app:
 
    ```bash
    docker compose up --build
    ```
 
-3. Ayrı bir terminalde giriş yapacak kullanıcıyı oluşturun:
+3. In a separate terminal, create the user you will log in with:
 
    ```bash
    docker compose exec backend python create_db.py
    ```
 
-4. http://localhost:5173 adresini açın.
+4. Open http://localhost:5173.
 
-Örnek işlem göndermek için `ml/postman_samples.json` dosyasındaki veriler kullanılabilir.
+You can send sample transactions with the data in `ml/postman_samples.json`.
 
-## Modeli yeniden eğitme
+## Retraining the model
 
-Eğitilmiş modeller `ml/` klasöründedir. Yeniden eğitmek için Kaggle'daki [Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) veri setini indirip `dataset/creditcard.csv` olarak kaydedin ve çalıştırın:
+The trained models are in the `ml/` folder. To retrain, download the [Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) dataset from Kaggle, save it as `dataset/creditcard.csv` and run:
 
 ```bash
 python ml/train_model.py
 ```
 
-Veri seti boyutu nedeniyle depoda yer almaz.
-
-## Bilinen eksikler
-
-- `/predict` adresi giriş istemiyor. Uygulama yerel kullanım içindir.
+The dataset is not included in this repository because of its size.
